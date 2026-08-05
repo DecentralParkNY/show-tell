@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Handoff</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    background: #0a0a0f;
+    color: #e8e6e1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .bg-glow {
+    position: fixed;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.15;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .glow-1 { background: #ff6b35; top: -200px; left: -100px; }
+  .glow-2 { background: #6b5bff; bottom: -200px; right: -100px; }
+  .container {
+    position: relative; z-index: 1;
+    text-align: center;
+    max-width: 420px;
+    padding: 0 24px;
+  }
+  .logo {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: #ff6b35;
+    margin-bottom: 32px;
+  }
+  .logo span { color: #6b5bff; }
+  h1 {
+    font-size: 42px;
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, #e8e6e1 40%, #ff6b35);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .subtitle {
+    font-size: 15px;
+    color: #7a776e;
+    margin-bottom: 48px;
+    line-height: 1.5;
+  }
+  .card {
+    background: #14141c;
+    border: 1px solid #222230;
+    border-radius: 20px;
+    padding: 28px 24px;
+    text-align: left;
+    position: relative;
+    transition: border-color 0.4s;
+  }
+  .card.sent { border-color: #ff6b35; }
+  .card-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: #55536e;
+    margin-bottom: 14px;
+  }
+  .card-preview {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .thumb {
+    width: 56px; height: 56px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #1e1e2e, #2a2a3e);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+  }
+  .card-meta h3 { font-size: 16px; font-weight: 600; margin-bottom: 3px; }
+  .card-meta p { font-size: 12px; color: #55536e; }
+  .recipient-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6b5bff, #9b8bff);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .recipient-name {
+    font-size: 14px;
+    color: #b0aea5;
+  }
+  .recipient-name strong { color: #e8e6e1; }
+  .hand-off-btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #ff6b35, #ff8c5a);
+    color: #0a0a0f;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, opacity 0.3s;
+  }
+  .hand-off-btn:active { transform: scale(0.97); }
+  .hand-off-btn.done {
+    background: linear-gradient(135deg, #6b5bff, #9b8bff);
+    pointer-events: none;
+  }
+  .btn-text, .btn-done { transition: opacity 0.3s, transform 0.3s; }
+  .btn-done {
+    position: absolute;
+    inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  .hand-off-btn.done .btn-text { opacity: 0; transform: translateY(-10px); }
+  .hand-off-btn.done .btn-done { opacity: 1; transform: translateY(0); }
+  .ripple {
+    position: fixed;
+    border-radius: 50%;
+    background: rgba(255, 107, 53, 0.08);
+    pointer-events: none;
+    z-index: 0;
+    animation: ripple-out 0.8s ease-out forwards;
+  }
+  @keyframes ripple-out {
+    0% { width: 0; height: 0; opacity: 1; }
+    100% { width: 800px; height: 800px; opacity: 0; margin-top: -400px; margin-left: -400px; }
+  }
+  .toast {
+    position: fixed;
+    bottom: 40px;
+    background: #1e1e2e;
+    border: 1px solid #6b5bff;
+    color: #e8e6e1;
+    padding: 12px 24px;
+    border-radius: 100px;
+    font-family: inherit;
+    font-size: 13px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.4s;
+    z-index: 10;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+  <div class="bg-glow glow-1"></div>
+  <div class="bg-glow glow-2"></div>
+  <div class="container">
+    <div class="logo">HAND<span>OFF</span></div>
+    <h1>You made something. Now hand it off.</h1>
+    <p class="subtitle">One tap to pass your work to the person who needs to see it next. No links, no uploads, no "check your email."</p>
+    <div class="card" id="card">
+      <div class="card-label">Ready to share</div>
+      <div class="card-preview">
+        <div class="thumb">&#9881;</div>
+        <div class="card-meta">
+          <h3>Onboarding Flow v2</h3>
+          <p>Prototype &middot; 4 screens &middot; just now</p>
+        </div>
+      </div>
+      <div class="recipient-row">
+        <div class="avatar">JL</div>
+        <div class="recipient-name">To <strong>Jamie Lin</strong></div>
+      </div>
+      <button class="hand-off-btn" id="btn" onclick="handOff()">
+        <span class="btn-text">Hand it off &rarr;</span>
+        <span class="btn-done">Handed off &#10003;</span>
+      </button>
+    </div>
+  </div>
+  <div class="toast" id="toast">Jamie just opened it</div>
+<script>
+function handOff() {
+  const btn = document.getElementById('btn');
+  const card = document.getElementById('card');
+  const toast = document.getElementById('toast');
+  if (btn.classList.contains('done')) return;
+  const r = document.createElement('div');
+  r.className = 'ripple';
+  const rect = btn.getBoundingClientRect();
+  r.style.left = rect.left + rect.width / 2 + 'px';
+  r.style.top = rect.top + rect.height / 2 + 'px';
+  document.body.appendChild(r);
+  setTimeout(() => r.remove(), 900);
+  btn.classList.add('done');
+  card.classList.add('sent');
+  document.querySelector('.card-label').textContent = 'Delivered';
+  setTimeout(() => { toast.classList.add('show'); }, 1800);
+  setTimeout(() => { toast.classList.remove('show'); }, 4500);
+}
+</script>
+</body>
+</html>
